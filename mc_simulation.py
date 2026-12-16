@@ -1,80 +1,60 @@
+"""Monte Carlo simulation study of MLE consistency, RMSE, and 95% CI coverage for ALHL."""
+
 import numpy as np
 import pandas as pd
-from scipy.optimize import brentq, minimize
+
+from alhl import fit_mle, rvs
 
 
-def g_kernel(z, alpha, beta):
-  return alpha * np.arcsinh(z) + beta * np.log1p(z**2)
+def run_monte_carlo(
+    true_params: tuple[float, float, float, float] = (0.0, 1.0, 2.5, 0.4),
+    sample_sizes: tuple[int, ...] = (250, 1000, 2500),
+    reps: int = 500,
+    seed: int = 2026,
+) -> pd.DataFrame:
+    true_arr = np.asarray(true_params, dtype=float)
+    param_names = ["mu", "sigma", "alpha", "beta"]
+    rng = np.random.default_rng(seed)
+    all_rows = []
 
+    for n in sample_sizes:
+        estimates = np.zeros((reps, 4), dtype=float)
+        ses = np.zeros((reps, 4), dtype=float)
 
-def sample_alhl(n, mu, sigma, alpha, beta, rng):
-  u = rng.uniform(1e-10, 1.0 - 1e-10, size=n)
-  logits = np.log(u / (1.0 - u))
-  out = np.empty(n, dtype=float)
-  for i, target in enumerate(logits):
-    low, high = -10.0, 10.0
-    while g_kernel(low, alpha, beta) > target:
-      low *= 2.0
-    while g_kernel(high, alpha, beta) < target:
-      high *= 2.0
-    out[i] = mu + sigma * brentq(
-        lambda z: g_kernel(z, alpha, beta) - target, low, high
-    )
-  return out
+        for r in range(reps):
+            sample = rvs(n, *true_arr, rng=rng)
+            fit = fit_mle(sample, compute_se=True)
+            estimates[r] = fit["params"]
+            ses[r] = fit["se"]
 
+        mean_est = np.mean(estimates, axis=0)
+        bias = mean_est - true_arr
+        emp_sd = np.std(estimates, axis=0, ddof=1)
+        rmse = np.sqrt(np.mean((estimates - true_arr) ** 2, axis=0))
+        mean_se = np.nanmean(ses, axis=0)
 
-def alhl_logpdf(x, mu, sigma, alpha, beta):
-  z = (x - mu) / sigma
-  g = g_kernel(z, alpha, beta)
-  log_F = -np.logaddexp(0.0, -g)
-  log_1mF = -np.logaddexp(0.0, g)
-  dg_dz = alpha / np.sqrt(1.0 + z**2) + (2.0 * beta * z) / (1.0 + z**2)
-  if np.any(dg_dz <= 1e-12):
-    return np.full_like(x, -1e12, dtype=float)
-  return -np.log(sigma) + log_F + log_1mF + np.log(dg_dz)
+        # Empirical 95% Wald confidence interval coverage
+        valid = np.isfinite(ses) & (ses > 0.0)
+        covered = (np.abs(estimates - true_arr) <= 1.959964 * ses) & valid
+        cov95 = np.sum(covered, axis=0) / np.maximum(np.sum(valid, axis=0), 1) * 100.0
 
+        df_n = pd.DataFrame({
+            "n": n,
+            "Param": param_names,
+            "True": true_arr,
+            "Mean_Est": np.round(mean_est, 4),
+            "Bias": np.round(bias, 4),
+            "RMSE": np.round(rmse, 4),
+            "Emp_SD": np.round(emp_sd, 4),
+            "Mean_SE": np.round(mean_se, 4),
+            "Cov95_%": np.round(cov95, 1),
+        })
+        print(f"\n=== Monte Carlo Simulation (n={n}, replications={reps}) ===")
+        print(df_n.drop(columns=["n"]).to_string(index=False))
+        all_rows.append(df_n)
 
-def fit_alhl(x):
-  mu_init = float(np.median(x))
-  sigma_init = max(float(np.median(np.abs(x - mu_init))) * 1.4826, 1e-3)
-  x0 = np.array([mu_init, sigma_init, 2.5, 0.2], dtype=float)
-
-  def nll(p):
-    mu, sigma, alpha, beta = p
-    if sigma <= 1e-6 or alpha <= 0.5 or abs(beta) >= 0.49 * alpha:
-      return 1e12
-    lp = alhl_logpdf(x, mu, sigma, alpha, beta)
-    if not np.all(np.isfinite(lp)):
-      return 1e12
-    return -float(np.sum(lp))
-
-  bounds = [(-10.0, 10.0), (1e-4, 20.0), (0.51, 20.0), (-9.5, 9.5)]
-  res = minimize(nll, x0, method="L-BFGS-B", bounds=bounds)
-  return res.x
+    return pd.concat(all_rows, ignore_index=True)
 
 
 if __name__ == "__main__":
-  true_params = np.array([0.0, 1.0, 2.5, 0.4])
-  param_names = ["mu", "sigma", "alpha", "beta"]
-  rng = np.random.default_rng(2026)
-  reps = 200
-
-  for n in [250, 1000]:
-    estimates = np.zeros((reps, 4))
-    for r in range(reps):
-      sample = sample_alhl(n, *true_params, rng)
-      estimates[r] = fit_alhl(sample)
-
-    mean_est = np.mean(estimates, axis=0)
-    bias = mean_est - true_params
-    rmse = np.sqrt(np.mean((estimates - true_params) ** 2, axis=0))
-
-    df = pd.DataFrame({
-        "Param": param_names,
-        "True": true_params,
-        "Mean_Est": np.round(mean_est, 4),
-        "Bias": np.round(bias, 4),
-        "RMSE": np.round(rmse, 4),
-    })
-    print(f"\n=== Monte Carlo Simulation (n={n}, replications={reps}) ===")
-    print(df.to_string(index=False))
+    run_monte_carlo()
