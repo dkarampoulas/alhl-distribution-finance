@@ -13,7 +13,8 @@ An undergraduate mathematical statistics research paper and Python implementatio
 - **Financial Risk Benchmarks:** Evaluated against Normal, Student-$t$, Symmetric $L_U$, Johnson $S_U$, and Jones–Faddy Skew-$t$ on daily NASDAQ Composite log-returns (`^IXIC`, $n = 5{,}515$, LRT for $\beta=0$: $p = 2.07 \times 10^{-7}$) and out-of-sample $99\%$ Value-at-Risk & Expected Shortfall backtesting on Gold futures (`GC=F`, $n_{\text{test}} = 953$, Kupiec POF test $p = 0.1737$, predicted $\text{ES}_{0.99} = -5.18\%$ vs. empirical $-5.15\%$).
 
 ## Repository Structure
-- `Distribution.tex` — Complete Overleaf-ready LaTeX research paper with full proofs, tables, figures, and bibliography.
+- `distribution_alhl.pdf` — Compiled 11-page mathematical statistics research paper.
+- `Distribution.tex` — Complete Overleaf-ready LaTeX source with full proofs, tables, figures, and bibliography.
 - `alhl.py` — Core mathematical module (CDF, PDF, survival, hazard, hyperbolic Newton–Raphson `ppf`, `rvs`, analytical-gradient unconstrained MLE, Fisher standard errors, and nested LRT).
 - `test_alhl.py` — Mathematical verification test suite (normalization, Student-$t_2$ reduction, reflection duality, quantile inversion precision, and MLE recovery).
 - `figure1_theoretical.py` — Generates the 4-panel theoretical figure (`figure1_alhl_properties.png`).

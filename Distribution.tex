@@ -28,8 +28,8 @@
 Theoretical Properties, Classical Connections, and Applications in Financial Risk Modeling}}
 
 \author{Dionysis Karampoulas\\
-\small Department of Mathematics --- Undergraduate Research Paper\\
-\small December 2026}
+\small Department of Mathematics, University of Patras\\
+\small Undergraduate Research Paper --- December 2026}
 
 \date{}
 
@@ -262,7 +262,7 @@ Its derivative satisfies $0 < \min(\gamma_L, \gamma_R) < \tilde{g}'(u) = \alpha 
 Because financial return series frequently exhibit tail indices $2 < \min(\gamma_L, \gamma_R) \le 4$ where classical third- and fourth-moment skewness and kurtosis diverge (Theorem~\ref{thm:tails}), global shape asymmetry and tail heaviness across the entire cone $|\beta| < \alpha/2$ are naturally characterized by the location-scale invariant Bowley--Galton quartile skewness $S_B$ and Moors octile kurtosis $K_M$ \cite{moors1988}:
 \begin{equation}
 \label{eq:bowley_moors}
-S_B(\alpha, \beta) = \frac{Q(3/4) + Q(1/4) - 2Q(1/2)}{Q(3/4) - Q(1/4)}, \qquad
+S_B(\alpha, \beta) = \frac{Q(3/4) + Q(1/4) - 2Q(1/2)}{Q(3/4) - Q(1/4)}, \quad
 K_M(\alpha, \beta) = \frac{[Q(7/8) - Q(5/8)] + [Q(3/8) - Q(1/8)]}{Q(6/8) - Q(2/8)}.
 \end{equation}
 Comparing $\tilde{g}(u_+) = +\ln 3$ against $\tilde{g}(u_-) = -\ln 3$ in \eqref{eq:hyperbolic_q} shows immediately that $\beta > 0$ implies $|u_-| > u_+ > 0$ and hence $S_B(\alpha, \beta) < 0$ (negative skewness), with $S_B(\alpha, -\beta) = -S_B(\alpha, \beta)$ and $K_M(\alpha, -\beta) = K_M(\alpha, \beta)$.
@@ -276,7 +276,7 @@ Given an independent sample $x_1, \dots, x_n$, the log-likelihood function for $
 \ln F(x_i) + \ln\bigl(1 - F(x_i)\bigr) + \ln\!\left(\frac{\alpha}{\sqrt{1 + z_i^2}} + \frac{2\beta z_i}{1 + z_i^2}\right)
 \right], \quad z_i = \frac{x_i - \mu}{\sigma},
 \end{equation}
-where $\ln F(x_i) = -\ln(1 + e^{-g(z_i)})$ and $\ln(1 - F(x_i)) = -\ln(1 + e^{g(z_i)})$ are evaluated via `logaddexp` to prevent numerical underflow in extreme tails.
+where $\ln F(x_i) = -\ln(1 + e^{-g(z_i)})$ and $\ln(1 - F(x_i)) = -\ln(1 + e^{g(z_i)})$ are evaluated via \texttt{logaddexp} to prevent numerical underflow in extreme tails.
 
 Directly optimizing $\theta$ under the diagonal cone inequality $|\beta| < \alpha/2$ with discontinuous penalty walls degrades quasi-Newton gradient approximations near the boundary. Instead, we introduce the smooth unconstrained reparameterization
 \begin{equation}
@@ -291,6 +291,7 @@ with $\alpha = (\gamma_R + \gamma_L)/2 > 0$ and $\beta = (\gamma_R - \gamma_L)/4
 \caption{Monte Carlo simulation results (500 replications) for unconstrained analytical-gradient MLE recovery and observed Fisher 95\% Wald confidence interval coverage under $\theta_0 = (0.0, 1.0, 2.5, 0.4)$.}
 \label{tab:mc}
 \vspace{4pt}
+{\small\setlength{\tabcolsep}{5pt}
 \begin{tabular}{llrrrrrr}
 \toprule
 \textbf{Sample Size} & \textbf{Parameter} & \textbf{True} & \textbf{Mean Est.} & \textbf{Bias} & \textbf{RMSE} & \textbf{Mean SE} & \textbf{95\% Cov.} \\
@@ -310,7 +311,7 @@ $n = 2{,}500$ & $\mu$  & $0.0000$ & $+0.0012$ & $+0.0012$ & $0.0150$ & $0.0146$ 
             & $\alpha$ & $2.5000$ & $2.5356$  & $+0.0356$ & $0.1773$ & $0.1691$ & $95.2\%$ \\
             & $\beta$  & $0.4000$ & $0.4134$  & $+0.0134$ & $0.0754$ & $0.0734$ & $97.2\%$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Table~\ref{tab:mc} reports a 500-replication Monte Carlo experiment under true parameters $\theta_0 = (0.0, 1.0, 2.5, 0.4)$ ($\gamma_L = 1.7, \gamma_R = 3.3$) across $n \in \{250, 1{,}000, 2{,}500\}$. As $n$ grows, finite-sample bias vanishes, RMSE decays at the theoretical $O(n^{-1/2})$ rate, mean Fisher standard errors converge closely to empirical RMSE, and 95\% Wald interval coverage clusters tightly around the nominal $95\%$ target.
@@ -326,6 +327,7 @@ We fit the ALHL distribution to $n = 5{,}515$ daily log-returns of the NASDAQ Co
 \caption{Goodness-of-fit and $1\%$ left-tail risk comparison on daily NASDAQ Composite log-returns ($n = 5{,}515$; empirical $\mathrm{VaR}_{0.99} = -4.010\%$, empirical $\mathrm{ES}_{0.99} = -5.395\%$).}
 \label{tab:nasdaq}
 \vspace{4pt}
+{\small\setlength{\tabcolsep}{4.8pt}
 \begin{tabular}{lrrrrrr}
 \toprule
 \textbf{Distribution} & $k$ & \textbf{Log-Likelihood} & \textbf{AIC} & \textbf{BIC} & $\mathrm{VaR}_{0.99}$ & $\mathrm{ES}_{0.99}$ \\
@@ -337,7 +339,7 @@ Jones--Faddy Skew-$t$        & 4 & $16{,}470.87$ & $-32{,}933.74$ & $-32{,}907.2
 \textbf{ALHL (Proposed)}     & \textbf{4} & $\mathbf{16{,}475.12}$ & $\mathbf{-32{,}942.23}$ & $\mathbf{-32{,}915.77}$ & $\mathbf{-4.384\%}$ & $\mathbf{-7.367\%}$ \\
 Johnson $S_U$                & 4 & $16{,}488.55$ & $-32{,}969.10$ & $-32{,}942.64$ & $-4.241\%$ & $-6.124\%$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{figure}[t!]
@@ -364,6 +366,7 @@ where $p_0 = 0.01$, $m$ is the number of out-of-sample violations ($r_t < \mathr
 \caption{Out-of-sample $99\%$ Value-at-Risk ($\mathrm{VaR}_{0.99}$) and Expected Shortfall ($\mathrm{ES}_{0.99}$) backtesting on Gold futures ($n_{\text{test}} = 953$; target violation rate $= 1.00\%$, empirical test $\mathrm{ES}_{0.99} = -0.05151$).}
 \label{tab:var}
 \vspace{4pt}
+{\small\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lrrrrrr}
 \toprule
 \textbf{Distribution} & $\mathrm{VaR}_{0.99}$ & $\mathrm{ES}_{0.99}$ & \textbf{Violations} & \textbf{Obs.\ Rate} & $LR_{\mathrm{POF}}$ & \textbf{Kupiec $p$-val.} \\
@@ -375,7 +378,7 @@ Johnson $S_U$            & $-0.03312$ & $-0.04652$ & $15/953$ & $1.57\%$ & $2.70
 Jones--Faddy Skew-$t$    & $-0.03742$ & $-0.06313$ & $6/953$  & $0.63\%$ & $1.52$  & $0.2175$ \\
 \textbf{ALHL (Proposed)} & $\mathbf{-0.03353}$ & $\mathbf{-0.05179}$ & $\mathbf{14/953}$ & $\mathbf{1.47\%}$ & $\mathbf{1.85}$ & $\mathbf{0.1737}$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 Table~\ref{tab:var} highlights the practical advantage of ALHL's asymmetric polynomial tail structure:
@@ -388,6 +391,10 @@ Table~\ref{tab:var} highlights the practical advantage of ALHL's asymmetric poly
 \section{Conclusion and Future Work}
 
 We introduced the Asymmetric Log-Hyperbolic Logistic (ALHL) distribution as a smooth ($C^\infty$), closed-form four-parameter model unifying logistic transformation systems and Student-$t_2$ odd log-logistic extensions while providing independent control over left and right polynomial tail indices. Analytical proofs of validity, strict unimodality, and moment conditions, together with unconstrained Fisher-information MLE and financial risk backtesting, establish ALHL as both mathematically transparent and empirically effective. Because unconditional daily financial returns exhibit volatility clustering (violating i.i.d.\ sampling), natural extensions include embedding ALHL as a conditional innovation density in GARCH-type volatility filters and deploying its negative log-likelihood as an asymmetric robust loss in probabilistic regression.
+
+\subsection*{Code and Data Availability}
+
+The Python implementation of the ALHL distribution, exact hyperbolic Newton--Raphson quantile routines, Monte Carlo simulation scripts, and financial benchmark datasets are publicly available at \url{https://github.com/dkarampoulas/alhl-distribution-finance}.
 
 \begin{thebibliography}{11}
 
